@@ -1,0 +1,100 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role VARCHAR(20) DEFAULT 'user',
+  profile_photo TEXT,
+  profession VARCHAR(100),
+  company_college VARCHAR(150),
+  city VARCHAR(100),
+  bio TEXT,
+  looking_for VARCHAR(100),
+  can_help_with VARCHAR(150),
+  skills TEXT[],
+  interests TEXT[],
+  career_goals TEXT,
+  networking_status VARCHAR(100) DEFAULT 'Open to Networking',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profession VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS company_college VARCHAR(150);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS city VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS looking_for VARCHAR(100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS can_help_with VARCHAR(150);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS skills TEXT[];
+ALTER TABLE users ADD COLUMN IF NOT EXISTS interests TEXT[];
+ALTER TABLE users ADD COLUMN IF NOT EXISTS career_goals TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS networking_status VARCHAR(100) DEFAULT 'Open to Networking';
+
+CREATE TABLE IF NOT EXISTS communities (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(150) NOT NULL,
+  category VARCHAR(100),
+  description TEXT,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS community_members (
+  id SERIAL PRIMARY KEY,
+  community_id INTEGER REFERENCES communities(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(20) DEFAULT 'pending',
+  joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (community_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS connections (
+  id SERIAL PRIMARY KEY,
+  requester_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  receiver_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(20) DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (requester_id, receiver_id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id SERIAL PRIMARY KEY,
+  sender_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  receiver_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT,
+  file_url TEXT,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS coffee_chats (
+  id SERIAL PRIMARY KEY,
+  requester_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  receiver_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  duration_minutes INTEGER NOT NULL,
+  purpose VARCHAR(150) NOT NULL,
+  status VARCHAR(20) DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS partner_requests (
+  id SERIAL PRIMARY KEY,
+  creator_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  community_id INTEGER REFERENCES communities(id) ON DELETE CASCADE,
+  project_title VARCHAR(150) NOT NULL,
+  project_description TEXT NOT NULL,
+  skills_required TEXT[],
+  team_size_needed INTEGER,
+  status VARCHAR(20) DEFAULT 'open',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  type VARCHAR(100),
+  title VARCHAR(150),
+  body TEXT,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
